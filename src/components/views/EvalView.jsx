@@ -1,13 +1,23 @@
 import React from 'react';
-import { CheckCircle2, AlertCircle, ArrowRight, Printer } from 'lucide-react';
+import { CheckCircle2, AlertCircle, ArrowRight, Printer, Clock } from 'lucide-react';
 import { CustomIcon, KaptenKloro, BadgeShieldSVG } from '../svg/Illustrations';
 import { QUIZ_QUESTIONS, MODULES_LIST, BADGES_DATA } from '../../data/photosynthesisData';
+
+const formatDuration = (ms) => {
+  const totalSeconds = Math.max(0, Math.floor((ms || 0) / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes <= 0) return `${seconds} detik`;
+  if (seconds === 0) return `${minutes} menit`;
+  return `${minutes} menit ${seconds} detik`;
+};
 
 export default function EvalView({
   studentName,
   quizAnswers,
   points,
   earnedBadges,
+  quizDurationMs,
   navigateToSection,
   playSound
 }) {
@@ -96,7 +106,7 @@ export default function EvalView({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 bg-[#FFFDF9] text-[#1B4332] p-3.5 rounded-2xl border-2 border-[#1B4332] text-center text-xs font-heading font-bold">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#FFFDF9] text-[#1B4332] p-3.5 rounded-2xl border-2 border-[#1B4332] text-center text-xs font-heading font-bold">
               <div>
                 <div className="text-lg text-[#2D6A4F]">{correctCount}</div>
                 <div>Benar</div>
@@ -108,6 +118,10 @@ export default function EvalView({
               <div>
                 <div className="text-lg text-[#1B4332]">{points} Poin</div>
                 <div>Total Skor</div>
+              </div>
+              <div>
+                <div className="text-sm sm:text-base text-[#1B4332] leading-tight mt-1">{quizDurationMs != null ? formatDuration(quizDurationMs) : '-'}</div>
+                <div className="mt-1 flex items-center justify-center gap-1"><Clock className="w-3 h-3" /> Durasi</div>
               </div>
             </div>
           </div>
@@ -201,7 +215,7 @@ export default function EvalView({
             {studentName}
           </div>
           <p className="text-xs sm:text-sm text-[#2B3A32] max-w-xl mx-auto leading-relaxed">
-            Telah menyelesaikan pembelajaran interaktif <strong>"Green Mission: Petualangan Rahasia Fotosintesis"</strong> Mata Pelajaran IPAS Kelas IV SD dengan Nilai Evaluasi <strong>{finalScore}/100 ({category.label})</strong>, Total Poin <strong>{points} Poin</strong>, dan <strong>{earnedBadges.length}/3 Lencana Kehormatan</strong>.
+            Telah menyelesaikan pembelajaran interaktif <strong>"Green Mission: Petualangan Rahasia Fotosintesis"</strong> Mata Pelajaran IPAS Kelas IV SD dengan Nilai Evaluasi <strong>{finalScore}/100 ({category.label})</strong>, Total Poin <strong>{points} Poin</strong>, <strong>{earnedBadges.length}/3 Lencana Kehormatan</strong>{quizDurationMs != null ? <>, dan waktu pengerjaan kuis <strong>{formatDuration(quizDurationMs)}</strong></> : null}.
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
             {BADGES_DATA.map((b) => {

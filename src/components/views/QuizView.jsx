@@ -1,7 +1,23 @@
-import React from 'react';
-import { CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, XCircle, RefreshCw, Clock } from 'lucide-react';
 import { CustomIcon } from '../svg/Illustrations';
 import { QUIZ_QUESTIONS } from '../../data/photosynthesisData';
+
+const formatDuration = (ms) => {
+  const totalSeconds = Math.max(0, Math.floor((ms || 0) / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes <= 0) return `${seconds} detik`;
+  if (seconds === 0) return `${minutes} menit`;
+  return `${minutes} menit ${seconds} detik`;
+};
+
+const formatDurationClock = (ms) => {
+  const totalSeconds = Math.max(0, Math.floor((ms || 0) / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+};
 
 export default function QuizView({
   quizIndex,
@@ -12,10 +28,33 @@ export default function QuizView({
   setQuizLocked,
   quizSubmitted,
   setQuizSubmitted,
+  quizStartedAt,
+  setQuizStartedAt,
+  quizDurationMs,
+  setQuizDurationMs,
   setPoints,
   navigateToSection,
   playSound
 }) {
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    if (!quizStartedAt && !quizSubmitted) {
+      setQuizStartedAt(Date.now());
+    }
+  }, [quizStartedAt, quizSubmitted, setQuizStartedAt]);
+
+  useEffect(() => {
+    if (!quizStartedAt || quizSubmitted) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [quizStartedAt, quizSubmitted]);
+
+  const elapsedMs = quizSubmitted && quizDurationMs != null
+    ? quizDurationMs
+    : quizStartedAt
+      ? now - quizStartedAt
+      : 0;
   const currentQ = QUIZ_QUESTIONS[quizIndex];
   const currentAnswer = quizAnswers[currentQ.id];
   const isCurrentLocked = quizLocked[currentQ.id];
@@ -41,6 +80,10 @@ export default function QuizView({
     setQuizLocked({});
     setQuizIndex(0);
     setQuizSubmitted(false);
+    const started = Date.now();
+    setQuizStartedAt(started);
+    setQuizDurationMs(null);
+    setNow(started);
   };
 
 
@@ -58,6 +101,9 @@ return (
             </h2>
           </div>
           <div className="flex items-center gap-3">
+            <span className="text-xs sm:text-sm font-heading font-bold bg-[#D8F3DC] text-[#1B4332] px-4 py-2 rounded-xl border-2 border-[#1B4332] flex items-center gap-1.5">
+              <Clock className="w-4 h-4" /> Waktu: {formatDurationClock(elapsedMs)}
+            </span>
             <span className="text-xs sm:text-sm font-heading font-bold bg-[#F4F1EA] text-[#1B4332] px-4 py-2 rounded-xl border-2 border-[#1B4332]">
               Terjawab: {totalAnswered} / 10 Soal
             </span>
@@ -202,6 +248,9 @@ return (
             <button
               onClick={() => {
                 playSound('badge');
+                const finishedAt = Date.now();
+                const duration = quizStartedAt ? finishedAt - quizStartedAt : elapsedMs;
+                setQuizDurationMs(duration);
                 setQuizSubmitted(true);
                 navigateToSection('evaluasi');
               }}

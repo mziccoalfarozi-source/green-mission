@@ -76,6 +76,8 @@ export default function App() {
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizLocked, setQuizLocked] = useState({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [quizStartedAt, setQuizStartedAt] = useState(null);
+  const [quizDurationMs, setQuizDurationMs] = useState(null);
 
   // Profil Penyusun State
   const [teamMembers, setTeamMembers] = useState([
@@ -123,6 +125,9 @@ export default function App() {
     setActiveTab(tabId);
     setMobileMenuOpen(false);
     if (optionalModuleIdx !== null) setCurrentModuleIndex(optionalModuleIdx);
+    if (tabId === 'kuis' && !quizStartedAt && !quizSubmitted) {
+      setQuizStartedAt(Date.now());
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -384,6 +389,10 @@ export default function App() {
             setQuizLocked={setQuizLocked}
             quizSubmitted={quizSubmitted}
             setQuizSubmitted={setQuizSubmitted}
+            quizStartedAt={quizStartedAt}
+            setQuizStartedAt={setQuizStartedAt}
+            quizDurationMs={quizDurationMs}
+            setQuizDurationMs={setQuizDurationMs}
             setPoints={setPoints}
             navigateToSection={navigateToSection}
             playSound={playSound}
@@ -395,6 +404,7 @@ export default function App() {
             quizAnswers={quizAnswers}
             points={points}
             earnedBadges={earnedBadges}
+            quizDurationMs={quizDurationMs}
             navigateToSection={navigateToSection}
             playSound={playSound}
           />
